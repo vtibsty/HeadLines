@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- 右上角菜单：频道管理（最右方显示） -->
+    <item
+        android:id="@+id/menu_channel_manager"
+        android:title="频道管理"
+        android:icon="@drawable/ic_channel_manager"
+        app:showAsAction="always"
+        app:actionLayout="@null"/>
+</menu>

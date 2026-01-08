@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/white">
+
+    <!-- 性别选项：男 -->
+    <TextView
+        android:id="@+id/tv_male"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="男"
+        android:textSize="16sp"
+        android:gravity="center"
+        android:textColor="@color/black"/>
+
+    <!-- 分割线 -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0.5dp"
+        android:background="#E5E5E5"/>
+
+    <!-- 性别选项：女 -->
+    <TextView
+        android:id="@+id/tv_female"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="女"
+        android:textSize="16sp"
+        android:gravity="center"
+        android:textColor="@color/black"/>
+
+    <!-- 分割线 -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="15dp"
+        android:background="#F8F8F8" />
+
+    <!-- 取消按钮 -->
+    <TextView
+        android:id="@+id/tv_cancel"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="取消"
+        android:textSize="16sp"
+        android:gravity="center"
+        android:textColor="@color/black"/>
+
+</LinearLayout>

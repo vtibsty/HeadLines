@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:padding="@dimen/dp_16">
+
+
+    <!-- 顶部栏：我的频道 + 编辑按钮 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="12dp">
+        <!-- “我的频道”+“点击进入频道”（区分字号/颜色） -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="我的频道："
+                android:textSize="16sp"
+                android:textColor="#333333"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="点击进入频道"
+                android:textSize="12sp"
+                android:textColor="#999999"
+                android:layout_marginStart="4dp" />
+        </LinearLayout>
+
+        <!-- 编辑按钮：橙色线条圆角矩形 -->
+        <Button
+            android:id="@+id/tv_edit"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="编辑"
+            android:textSize="14sp"
+            android:textColor="#FF7F24"
+            android:background="@drawable/bg_edit_btn"
+            android:paddingHorizontal="12dp"
+            android:gravity="center"/>
+    </LinearLayout>
+
+    <!-- 我的频道：Flexbox自动换行（一行最多容纳数量由屏幕宽度决定） -->
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/flow_my_channels"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:flexWrap="wrap"
+        app:itemSpacing="8dp"
+        app:lineSpacing="8dp"/>
+
+    <!-- 可选频道标题 -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="可选频道："
+        android:textSize="16sp"
+        android:textColor="#333333"
+        android:layout_marginTop="20dp"
+        android:textStyle="bold"/>
+
+    <!-- 可选频道：流式布局 -->
+    <com.google.android.flexbox.FlexboxLayout
+        android:id="@+id/flow_optional_channels"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:flexWrap="wrap"
+        app:itemSpacing="8dp"
+        app:lineSpacing="8dp"/>
+</LinearLayout>

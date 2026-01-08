@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/white">
+
+    <!-- 顶部：频道栏 + 编辑按钮 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="@dimen/dp_8">
+
+        <!-- 横向滚动频道栏 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_channel_bar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:overScrollMode="never"/>
+
+        <!-- 编辑频道按钮 -->
+        <Button
+            android:id="@+id/btn_edit_channel"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/dp_32"
+            android:text="编辑"
+            android:textSize="14sp"
+            android:textColor="@color/color_ff7f24"
+            android:background="@drawable/bg_edit_btn_border"
+            android:paddingHorizontal="@dimen/dp_12"
+            android:layout_marginStart="@dimen/dp_8"/>
+    </LinearLayout>
+
+    <!-- 内容列表（对应选中频道的内容） -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/color_f5f5f5"/>
+</LinearLayout>
