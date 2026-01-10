@@ -1,5 +1,6 @@
 package com.heima.headlines.ui.home
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -7,21 +8,58 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.android.flexbox.FlexboxLayout
 import com.google.android.flexbox.FlexboxLayout.LayoutParams
 import com.heima.headlines.R
+import com.heima.headlines.bean.Channel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class ChannelActivity : AppCompatActivity() {
     // 控件声明
+    private lateinit var btnBack: Button
     private lateinit var tvEdit: Button
     private lateinit var flowMyChannels: FlexboxLayout
     private lateinit var flowOptionalChannels: FlexboxLayout
 
     // 编辑模式标记
     private var isEditMode = false
-    // 示例数据（实际需替换为接口返回/本地存储数据）
-    private val myChannelList = mutableListOf("推荐", "热点", "视频", "财经", "科技", "体育")
-    private val optionalChannelList = mutableListOf("娱乐", "汽车", "军事", "教育", "健康", "文化", "旅游", "美食", "游戏")
+    // 频道数据
+    private val myChannelList = mutableListOf<Channel>()
+    private val optionalChannelList = mutableListOf<Channel>()
+    
+    // 默认推荐频道（不可删除）
+    private val defaultChannel = Channel("0", "推荐")
+    
+    // 所有可选频道列表（模拟完整的频道库）
+    private val allChannels = listOf(
+        Channel("1", "html"),
+        Channel("2", "开发者资讯"),
+        Channel("3", "c++"),
+        Channel("4", "css"),
+        Channel("5", "数据库"),
+        Channel("6", "区块链"),
+        Channel("7", "go"),
+        Channel("8", "产品"),
+        Channel("9", "后端"),
+        Channel("10", "linux"),
+        Channel("11", "人工智能"),
+        Channel("12", "php"),
+        Channel("13", "架构"),
+        Channel("14", "前端"),
+        Channel("15", "java"),
+        Channel("16", "算法"),
+        Channel("17", "面试"),
+        Channel("18", "科技动态"),
+        Channel("19", "数码产品"),
+        Channel("20", "javascript"),
+        Channel("21", "python"),
+        Channel("22", "js"),
+        Channel("23", "设计"),
+        Channel("24", "软件测试")
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,17 +69,93 @@ class ChannelActivity : AppCompatActivity() {
         // 初始化控件
         initView()
         // 加载频道数据
-        loadMyChannels()
-        loadOptionalChannels()
+        fetchChannelsFromApi()
         // 设置编辑按钮点击事件
         setEditButtonListener()
     }
 
     // 初始化控件
     private fun initView() {
+        btnBack = findViewById(R.id.btn_back)
         tvEdit = findViewById(R.id.tv_edit)
         flowMyChannels = findViewById(R.id.flow_my_channels)
         flowOptionalChannels = findViewById(R.id.flow_optional_channels)
+        
+        // 设置返回按钮点击事件
+        btnBack.setOnClickListener {
+            onBackPressed()
+        }
+    }
+
+    // 从API获取频道数据
+    private fun fetchChannelsFromApi() {
+        lifecycleScope.launch {
+            try {
+                // 检查是否有从HomeFragment传递过来的频道数据
+                val currentChannels = intent.getStringArrayListExtra("current_channels")
+                
+                if (currentChannels != null && currentChannels.isNotEmpty()) {
+                    // 使用传递过来的频道数据
+                    myChannelList.clear()
+                    optionalChannelList.clear()
+                    
+                    // 默认推荐频道始终在我的频道中
+                    myChannelList.add(defaultChannel)
+                    
+                    // 添加其他频道到我的频道
+                    val myChannelNames = currentChannels.toMutableSet()
+                    myChannelNames.remove(defaultChannel.name) // 避免重复添加推荐频道
+                    myChannelNames.forEach { myChannelList.add(Channel(it.hashCode().toString(), it)) }
+                    
+                    // 从所有频道中找出不在当前频道列表中的频道，作为可选频道
+                    val optionalChannels = allChannels.filter { !myChannelNames.contains(it.name) }
+                    optionalChannelList.addAll(optionalChannels)
+                    
+                    // 加载频道数据到UI
+                    loadMyChannels()
+                    loadOptionalChannels()
+                    return@launch
+                }
+                
+                // 模拟API调用失败，使用默认数据
+                loadDefaultChannels()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(this@ChannelActivity, "获取频道数据失败: ${e.message}", Toast.LENGTH_SHORT).show()
+                
+                // 加载失败时使用默认数据
+                loadDefaultChannels()
+            }
+        }
+    }
+
+    // 加载默认频道数据（API调用失败时使用）
+    private fun loadDefaultChannels() {
+        myChannelList.clear()
+        optionalChannelList.clear()
+        
+        // 默认频道
+        myChannelList.add(Channel("0", "推荐"))
+        myChannelList.add(Channel("1", "热点"))
+        myChannelList.add(Channel("2", "视频"))
+        myChannelList.add(Channel("3", "财经"))
+        myChannelList.add(Channel("4", "科技"))
+        myChannelList.add(Channel("5", "体育"))
+        
+        // 可选频道
+        optionalChannelList.add(Channel("6", "娱乐"))
+        optionalChannelList.add(Channel("7", "汽车"))
+        optionalChannelList.add(Channel("8", "军事"))
+        optionalChannelList.add(Channel("9", "教育"))
+        optionalChannelList.add(Channel("10", "健康"))
+        optionalChannelList.add(Channel("11", "文化"))
+        optionalChannelList.add(Channel("12", "旅游"))
+        optionalChannelList.add(Channel("13", "美食"))
+        optionalChannelList.add(Channel("14", "游戏"))
+        
+        // 加载频道数据到UI
+        loadMyChannels()
+        loadOptionalChannels()
     }
 
     /**
@@ -62,9 +176,9 @@ class ChannelActivity : AppCompatActivity() {
      */
     private fun loadMyChannels() {
         flowMyChannels.removeAllViews() // 清空原有视图
-        myChannelList.forEach { channelName ->
+        myChannelList.forEach { channel ->
             // 创建频道标签
-            val channelTag = createChannelTag(channelName, true)
+            val channelTag = createChannelTag(channel, true)
             // 添加到流式布局
             flowMyChannels.addView(channelTag)
         }
@@ -75,9 +189,9 @@ class ChannelActivity : AppCompatActivity() {
      */
     private fun loadOptionalChannels() {
         flowOptionalChannels.removeAllViews() // 清空原有视图
-        optionalChannelList.forEach { channelName ->
+        optionalChannelList.forEach { channel ->
             // 创建频道标签
-            val channelTag = createChannelTag(channelName, false)
+            val channelTag = createChannelTag(channel, false)
             // 添加到流式布局
             flowOptionalChannels.addView(channelTag)
         }
@@ -85,10 +199,10 @@ class ChannelActivity : AppCompatActivity() {
 
     /**
      * 创建频道标签TextView
-     * @param channelName 频道名称
-     * @param isMyChannel 是否是"我的频道"（区分样式/交互）
+     * @param channel 频道对象
+     * @param isMyChannel 是否为"我的频道"（区分样式/交互）
      */
-    private fun createChannelTag(channelName: String, isMyChannel: Boolean): TextView {
+    private fun createChannelTag(channel: Channel, isMyChannel: Boolean): TextView {
         val textView = TextView(this)
         // 设置布局参数（适配FlexboxLayout）
         val layoutParams = LayoutParams(
@@ -98,17 +212,23 @@ class ChannelActivity : AppCompatActivity() {
         textView.layoutParams = layoutParams
 
         // 基础样式
-        textView.text = channelName
+        textView.text = if (isMyChannel) channel.name else "+${channel.name}"
         textView.textSize = 14f
         textView.gravity = Gravity.CENTER
-        textView.setPadding(dp2px(16), 0, dp2px(16), 0) // 左右内边距16dp
+        textView.setPadding(dp2px(20), 0, dp2px(20), 0) // 左右内边距20dp
         textView.isClickable = true
 
         // 区分"我的频道"和"可选频道"样式
         if (isMyChannel) {
-            // 我的频道样式：白色背景+橙色边框
-            textView.setBackgroundResource(R.drawable.bg_my_channel_tag)
-            textView.setTextColor(resources.getColor(R.color.color_333333, null))
+            if (channel.id == defaultChannel.id) {
+                // 推荐频道样式：橙色背景+白色文字
+                textView.setBackgroundResource(R.drawable.bg_my_channel_recommend)
+                textView.setTextColor(resources.getColor(R.color.white, null))
+            } else {
+                // 其他我的频道样式：白色背景+橙色边框
+                textView.setBackgroundResource(R.drawable.bg_my_channel_tag)
+                textView.setTextColor(resources.getColor(R.color.color_333333, null))
+            }
         } else {
             // 可选频道样式：浅灰色背景+灰色文字
             textView.setBackgroundResource(R.drawable.bg_optional_channel_tag)
@@ -116,7 +236,7 @@ class ChannelActivity : AppCompatActivity() {
         }
 
         // 设置点击事件
-        setChannelTagClickListener(textView, channelName, isMyChannel)
+        setChannelTagClickListener(textView, channel, isMyChannel)
 
         return textView
     }
@@ -126,22 +246,24 @@ class ChannelActivity : AppCompatActivity() {
      */
     private fun setChannelTagClickListener(
         tagView: TextView,
-        channelName: String,
+        channel: Channel,
         isMyChannel: Boolean
     ) {
         tagView.setOnClickListener {
             if (isMyChannel) {
                 // 我的频道点击逻辑
                 if (isEditMode) {
-                    // 编辑模式：移除该频道
-                    removeMyChannel(channelName)
+                    // 编辑模式：移除该频道（推荐频道不可删除）
+                    if (channel.id != defaultChannel.id) {
+                        removeMyChannel(channel)
+                    }
                 } else {
                     // 非编辑模式：进入频道页面
-                    enterChannelPage(channelName)
+                    enterChannelPage(channel)
                 }
             } else {
                 // 可选频道点击逻辑：添加到我的频道
-                addToMyChannel(channelName)
+                addToMyChannel(channel)
             }
         }
     }
@@ -154,14 +276,26 @@ class ChannelActivity : AppCompatActivity() {
         for (i in 0 until flowMyChannels.childCount) {
             val tagView = flowMyChannels.getChildAt(i) as TextView
             val channelName = tagView.text.toString()
+            
+            // 找到对应的频道对象
+            val channel = myChannelList.find { it.name == channelName } ?: continue
+            
             // 重新设置点击事件（切换编辑/非编辑逻辑）
-            setChannelTagClickListener(tagView, channelName, true)
+            setChannelTagClickListener(tagView, channel, true)
 
-            // 编辑模式下修改样式提示（可选：比如添加删除标识）
-            if (isEditMode) {
-                tagView.setBackgroundResource(R.drawable.bg_my_channel_tag_edit)
-            } else {
+            // 编辑模式下修改样式提示
+            if (channel.id == defaultChannel.id) {
+                // 推荐频道保持橙色背景+白色文字
+                tagView.setBackgroundResource(R.drawable.bg_my_channel_recommend)
+                tagView.setTextColor(resources.getColor(R.color.white, null))
+            } else if (isEditMode) {
+                // 编辑模式下其他频道使用编辑样式
                 tagView.setBackgroundResource(R.drawable.bg_my_channel_tag)
+                tagView.setTextColor(resources.getColor(R.color.color_333333, null))
+            } else {
+                // 非编辑模式下其他频道使用普通样式
+                tagView.setBackgroundResource(R.drawable.bg_my_channel_tag)
+                tagView.setTextColor(resources.getColor(R.color.color_333333, null))
             }
         }
     }
@@ -169,39 +303,52 @@ class ChannelActivity : AppCompatActivity() {
     /**
      * 进入频道详情页
      */
-    private fun enterChannelPage(channelName: String) {
-        Toast.makeText(this, "进入[$channelName]频道", Toast.LENGTH_SHORT).show()
-        // 实际业务逻辑：跳转到对应频道页面
+    private fun enterChannelPage(channel: Channel) {
+        // 返回结果给HomeFragment，包括选中的频道和更新后的频道列表
+        val intent = Intent()
+        intent.putExtra("selected_channel", channel.name)
+        intent.putStringArrayListExtra("new_channels", ArrayList(myChannelList.map { it.name }))
+        setResult(RESULT_OK, intent)
+        finish()
     }
 
     /**
      * 添加频道到"我的频道"
      */
-    private fun addToMyChannel(channelName: String) {
-        if (!myChannelList.contains(channelName)) {
-            myChannelList.add(channelName)
-            optionalChannelList.remove(channelName)
+    private fun addToMyChannel(channel: Channel) {
+        if (!myChannelList.contains(channel)) {
+            myChannelList.add(channel)
+            optionalChannelList.remove(channel)
             // 刷新UI
             loadMyChannels()
             loadOptionalChannels()
-            Toast.makeText(this, "已添加[$channelName]到我的频道", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "已添加[${channel.name}]到我的频道", Toast.LENGTH_SHORT).show()
         }
     }
 
     /**
      * 从"我的频道"移除
      */
-    private fun removeMyChannel(channelName: String) {
-        if (myChannelList.contains(channelName) && myChannelList.size > 1) { // 保留至少1个频道
-            myChannelList.remove(channelName)
-            optionalChannelList.add(channelName)
+    private fun removeMyChannel(channel: Channel) {
+        if (myChannelList.contains(channel) && myChannelList.size > 1) { // 保留至少1个频道
+            myChannelList.remove(channel)
+            optionalChannelList.add(channel)
             // 刷新UI
             loadMyChannels()
             loadOptionalChannels()
-            Toast.makeText(this, "已移除[$channelName]从我的频道", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "已移除[${channel.name}]从我的频道", Toast.LENGTH_SHORT).show()
         } else if (myChannelList.size <= 1) {
             Toast.makeText(this, "至少保留一个频道", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    // 完成编辑，返回结果给HomeFragment
+    override fun onBackPressed() {
+        // 返回更新后的频道列表
+        val intent = Intent()
+        intent.putStringArrayListExtra("new_channels", ArrayList(myChannelList.map { it.name }))
+        setResult(RESULT_OK, intent)
+        super.onBackPressed()
     }
 
     /**

@@ -131,7 +131,9 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
         }
 
         // 模拟登录成功（实际项目中校验接口返回结果）
-        SPUtils.savePhone(this, phone)  // 保存登录状态
+        SPUtils.savePhone(this, phone)  // 保存手机号
+        // 保存模拟的token和refreshToken，使SPUtils.isLogin()返回true
+        SPUtils.saveToken(this, "mock_token", "mock_refresh_token")
         Toast.makeText(this, "登录成功", Toast.LENGTH_SHORT).show()
 
         //不跳转MainActivity，而是设置返回结果并关闭登录页
@@ -146,6 +148,9 @@ class LoginActivity : AppCompatActivity(), View.OnClickListener {
 
     override fun onDestroy() {
         super.onDestroy()
-        countDownTimer.cancel()  // 防止内存泄漏
+        // 防止内存泄漏，只有在countDownTimer已初始化时才调用cancel()
+        if (::countDownTimer.isInitialized) {
+            countDownTimer.cancel()
+        }
     }
 }
